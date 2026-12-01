@@ -9,7 +9,7 @@
 | Lab | 01 — Land and inspect raw feeds |
 | Run date | 2026-12-01 |
 | Repository | `Ahm-445/masar-ai-data-engineering-ksu-Ahmed-Alqahtani` (fork of `almiyead-rgb/masar-ai-data-engineering-ksu`) |
-| Environment | Google Colab CPU, Python 3.12, Java 17, PySpark 3.5.8, delta-spark 3.3.3 |
+| Environment | Google Colab CPU, Python 3.12.13, OpenJDK 17.0.19, PySpark 3.5.8, delta-spark 3.3.3 · workspace `day01_bronze_f0mj5baf` |
 | Dataset | `data/masar-small-v1` (fixed synthetic course dataset, unchanged) |
 
 Source file hashes from `manifest.json` (verified by the notebook before ingestion):
@@ -56,6 +56,7 @@ No section was skipped.
 | `bronze/gps_events` | **216** | one received GPS observation |
 
 - `trips.select("trip_id").distinct().count()` = **72** business trips.
+- Bronze report checks (all `True`): `two_trip_deliveries`, `business_trip_count_unchanged`, `initial_snapshot_retained`, `payloads_and_source_hashes_preserved`, `real_delta_files_present`, `expected_totals`, `base_csv_columns_are_strings`. Reports: `student/results/day01/day01_bronze_f0mj5baf/reports/bronze.json` and `source_inspection.json`; metrics in `student/results/day01/day01_metrics.json`.
 - Each Bronze row has four provenance columns: `_source_file`, `_source_sha256`, `_batch_id`, `_ingested_at`.
 - Comparing the two rows of one trip (e.g. `SYN_T0001`): `_source_file` and `_source_sha256` are **identical** (same file, same content); `_batch_id` (`base_001` vs `replay_002`) and `_ingested_at` **differ** (different delivery runs). This proves it is a *redelivery*, not a new trip or a revised fare.
 

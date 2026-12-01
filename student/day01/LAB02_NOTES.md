@@ -9,7 +9,7 @@
 | Lab | 02 — Cost assumptions and local CSV vs Delta scan |
 | Run date | 2026-12-01 |
 | Repository | `Ahm-445/masar-ai-data-engineering-ksu-Ahmed-Alqahtani` |
-| Environment | Google Colab CPU, Python 3.12, Java 17, PySpark 3.5.8, delta-spark 3.3.3, `local[2]` |
+| Environment | Google Colab CPU, Python 3.12.13, OpenJDK 17.0.19, PySpark 3.5.8, delta-spark 3.3.3, `local[2]` · workspace `day01_bronze_f0mj5baf` |
 | Dataset manifest SHA-256 | `20a7e45bed2980b9394c10e8532da3b9f40f614366bb2df26a88610253e768e3` |
 | Input | Successful Lab 01 Bronze workspace (reused, not rebuilt) + `trips.csv` |
 
@@ -42,8 +42,12 @@ Observed timings (seconds, from my Colab output):
 
 | Variant | Median | Min | Max |
 |---|---:|---:|---:|
-| CSV | _from my run_ | | |
-| Delta v0 | _from my run_ | | |
+| CSV | 0.231 | 0.209 | 0.486 |
+| Delta v0 | 2.272 | 1.679 | 2.741 |
+
+Equal results observed: 72 rows, 72 non-null fares, SAR 1,794.60 for both. All four benchmark checks `True`. Report: `student/results/day01/day01_bronze_f0mj5baf/reports/benchmark.json`.
+
+Reading: Delta v0 was slower on this tiny table (≈ 10× by median) because reading the transaction log and rebuilding the version-0 snapshot is a fixed overhead that outweighs scanning 72 rows. This does **not** fail the lab and does not mean Delta is slow in general.
 
 **What this proves:** both formats returned identical results for the same 72 rows, and how long one small aggregate took on this machine.
 **What it does not prove:** that Delta (or CSV) is faster in general, cloud cost, or behaviour at scale.

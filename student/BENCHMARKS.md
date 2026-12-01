@@ -48,10 +48,14 @@ From the Lab 02 cell output (`reports/benchmark.json → measurements`), seconds
 
 | Variant | Median | Min | Max | Samples |
 |---|---:|---:|---:|---:|
-| CSV (72 rows) | _from my run_ | | | 4 |
-| Delta v0 (72 rows) | _from my run_ | | | 4 |
+| CSV (72 rows) | **0.231** | 0.209 | 0.486 | 4 (0.227, 0.235, 0.209, 0.486) |
+| Delta v0 (72 rows) | **2.272** | 1.679 | 2.741 | 4 (1.824, 1.679, 2.741, 2.721) |
 
-Checks reported: `equal_source_populations`, `query_results_match_oracle`, `positive_measured_samples`, `query_plans_saved`.
+Run identity: workspace `day01_bronze_f0mj5baf`, Spark 3.5.8, Python 3.12.13, OpenJDK 17.0.19. Execution order (balanced): CSV→Delta, Delta→CSV, CSV→Delta, Delta→CSV.
+
+Equal-result check: both variants returned **72 rows, 72 non-null fares, fare total SAR 1,794.60**. All checks `True`: `equal_source_populations`, `query_results_match_oracle`, `positive_measured_samples`, `query_plans_saved`.
+
+**Interpretation of this run:** on 72 rows, Delta v0 was ≈ 10× slower (median 2.27 s vs 0.23 s). This is expected for a tiny table: before scanning, Delta must read the `_delta_log` JSON commits, reconstruct the snapshot for `versionAsOf 0` and choose its Parquet files — a fixed metadata cost that does not depend on data size. The data scan itself is negligible here. Variability is visible too: one CSV sample (0.486 s) is ~2× its median, and Delta ranged 1.68–2.74 s. The value Delta adds in this course (transactions, versions, time travel, MERGE) is not measured by this timing.
 
 ## Limits
 
