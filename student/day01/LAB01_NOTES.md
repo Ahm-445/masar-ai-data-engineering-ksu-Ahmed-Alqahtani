@@ -8,7 +8,7 @@
 |---|---|
 | Lab | 01 — Land and inspect raw feeds |
 | Run date | 2026-12-01 |
-| Repository | `Ahm-445/masar-ai-data-engineering-ksu-Ahmed-Alqahtani` (fork of `almiyead-rgb/masar-ai-data-engineering-ksu`) |
+| Repository | `Ahm-445/masar-ai-data-engineering-ksu-Ahmed-Alqahtani-Mohammed-Alateeq` (fork of `almiyead-rgb/masar-ai-data-engineering-ksu`) |
 | Environment | Google Colab CPU, Python 3.12.13, OpenJDK 17.0.19, PySpark 3.5.8, delta-spark 3.3.3 · workspace `day01_bronze_f0mj5baf` |
 | Dataset | `data/masar-small-v1` (fixed synthetic course dataset, unchanged) |
 
