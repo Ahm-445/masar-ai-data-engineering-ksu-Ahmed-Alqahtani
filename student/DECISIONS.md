@@ -45,3 +45,28 @@ Observed source facts from my inspection (`profile_sources` on `data/masar-small
 if Masar had only structured, single-format batch files, no streaming events, no need to keep raw re-deliveries, and only SQL/BI consumers (no AI features) — and the team had SQL skills but no Spark skills — a managed warehouse would give the same reports with less operational effort.
 
 There is no universal winner; this choice is driven by mixed formats, replay/correction history and the AI consumers.
+
+---
+
+## Day 2 decision — ELT and Silver rules
+
+**Choice:** **ELT** (Extract → Load → Transform). Raw receipts are loaded into Bronze first; typing, cleaning and deduplication happen inside the platform (staging → Silver).
+**Alternative considered:** ETL (clean before loading). I would choose ETL if a field must never land in the platform (e.g. personal data that is prohibited) or if the target only accepts transformed input.
+
+**Reason and evidence:**
+
+- Every Silver rule can be checked against the preserved Bronze evidence: the 10 non-standard city labels are still visible in Bronze, while Silver shows `Riyadh`, `Jeddah`, `Dammam`.
+- Bronze grew 144 → 147 → 150 receipts across deliveries, while Silver stayed 72 → 75 → 75 trips with the same business digest — arrivals and business facts are kept apart.
+
+**Silver contract I apply:**
+
+| Rule | Decision |
+|---|---|
+| Grain / key | exactly one row per `trip_id` |
+| Precedence | higher `source_revision` wins, then latest `_ingested_at`; same revision with different values = conflict to investigate |
+| Fare | `decimal(12,2)` SAR; zero allowed, negative rejected |
+| Time | canonical UTC; business date = trip start in Asia/Riyadh |
+| Driver | every trip must match a unique `driver_id` (many-to-one join) |
+| Incremental | 3-day lookback on `_ingested_at` limits what is *read*; the `trip_id` MERGE decides what is *kept* |
+
+**Consequences:** raw data is stored before it is cleaned, so Bronze needs access control and a retention rule. A change arriving outside the 3-day window would be missed unless `reprocess_all` is run.
