@@ -64,3 +64,16 @@ Equal-result check: both variants returned **72 rows, 72 non-null fares, fare to
 - **Uncontrolled caches:** OS/JVM caches warm up after the first read.
 - **No cost link:** measured seconds were not converted into TU or money; the cost model above is assumption-based arithmetic only.
 - Therefore I **do not** claim "Delta is faster" or "CSV is faster" — only what this run observed, under this contract.
+
+## Day 3 — Delta compaction observation
+
+**Author:** Mohammed Alateeq · 2 December 2026
+
+| Metric | Before OPTIMIZE | After OPTIMIZE |
+|---|---:|---:|
+| Active data files | 4 | 1 |
+| Active data size (bytes) | 28,486 | 12,739 |
+
+The isolated copy preserved its business values. This is a file-layout observation, not a measured query-latency speedup or total physical-storage reduction; obsolete files were not vacuumed. No performance guarantee is claimed for the tiny fixture.
+
+Evidence: [maintenance report](results/day03/day01_bronze_f0mj5baf/reports/day03_maintenance_latest.json), `optimize.before`, `optimize.after`, `checks.compaction_preserves_values`.

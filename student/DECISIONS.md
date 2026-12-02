@@ -70,3 +70,11 @@ There is no universal winner; this choice is driven by mixed formats, replay/cor
 | Incremental | 3-day lookback on `_ingested_at` limits what is *read*; the `trip_id` MERGE decides what is *kept* |
 
 **Consequences:** raw data is stored before it is cleaned, so Bronze needs access control and a retention rule. A change arriving outside the 3-day window would be missed unless `reprocess_all` is run.
+
+## Day 3 — Revision-aware corrections and safe maintenance
+
+**Author:** Mohammed Alateeq · 2 December 2026
+
+Use revision-aware Delta MERGE to replace the approved fare, not add its difference repeatedly. Reject conflicting payloads at the same revision and invalid negative fares. The native run retained 75 trips, corrected SYN_T0001 to SAR 23.00, and reported SAR 1,880.60 in total. Identical and stale replays preserved business content. Test schema evolution, OPTIMIZE and RESTORE on isolated copies; use VACUUM dry run with 168-hour retention. Keep the full handoff for continuation. These checks do not establish concurrent-writer or crash-stress behavior.
+
+Evidence: [transactions](results/day03/day01_bronze_f0mj5baf/reports/day03_transactions.json), [maintenance](results/day03/day01_bronze_f0mj5baf/reports/day03_maintenance_latest.json), [metrics](results/day03/day03_metrics.json).
