@@ -78,3 +78,11 @@ There is no universal winner; this choice is driven by mixed formats, replay/cor
 Use revision-aware Delta MERGE to replace the approved fare, not add its difference repeatedly. Reject conflicting payloads at the same revision and invalid negative fares. The native run retained 75 trips, corrected SYN_T0001 to SAR 23.00, and reported SAR 1,880.60 in total. Identical and stale replays preserved business content. Test schema evolution, OPTIMIZE and RESTORE on isolated copies; use VACUUM dry run with 168-hour retention. Keep the full handoff for continuation. These checks do not establish concurrent-writer or crash-stress behavior.
 
 Evidence: [transactions](results/day03/day01_bronze_f0mj5baf/reports/day03_transactions.json), [maintenance](results/day03/day01_bronze_f0mj5baf/reports/day03_maintenance_latest.json), [metrics](results/day03/day03_metrics.json).
+
+## Day 4 — Separate receipts from events and gate downstream data
+
+**Author:** Mohammed Alateeq · 2 December 2026
+
+Preserve 219 transport receipts for traceability, but use 217 distinct business events. The clean restart retained 216/216 and replay added two receipts without new business events. Reject the whole 82-row mixed candidate; quarantine seven rows with reasons and validate a separate 75-row snapshot before approval. Only the approved snapshot feeds Day 5; fares remain SAR 1,880.60. Keep raw and quarantine access restricted in the proposed design; local lab checks do not enforce multi-user access. Preserve the full handoff.
+
+Evidence: [stream report](results/day04/day01_bronze_f0mj5baf/reports/day04_stream_latest.json), [quality report](results/day04/day01_bronze_f0mj5baf/reports/day04_quality_latest.json), [governance](GOVERNANCE.md).
