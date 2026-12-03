@@ -1,0 +1,68 @@
+{
+  "artifacts": {
+    "stg_drivers": {
+      "commits": [
+        {
+          "path": "mini_lakehouse/staging/day02_d1691df7a4e448c599de0d4d750fa002/stg_drivers/_delta_log/00000000000000000000.json",
+          "sha256": "adadff91d2d0f2b4f09ef1c3b4295e3e5d116165526947cac1d490ddf9b9e5b2"
+        }
+      ],
+      "data_files": [
+        {
+          "path": "mini_lakehouse/staging/day02_d1691df7a4e448c599de0d4d750fa002/stg_drivers/part-00000-3c4c3d05-fae9-46e9-83b8-71d00163b635-c000.snappy.parquet",
+          "sha256": "8b764c6e2aa00227089a28deebc000d4b9b5cc3ade2dd57e773fff6ec510af17"
+        }
+      ]
+    },
+    "stg_gps": {
+      "commits": [
+        {
+          "path": "mini_lakehouse/staging/day02_d1691df7a4e448c599de0d4d750fa002/stg_gps/_delta_log/00000000000000000000.json",
+          "sha256": "6f02b75dd1bfa2725ebd404344729aa00bbed1d42cd366cdde566024f3792f53"
+        }
+      ],
+      "data_files": [
+        {
+          "path": "mini_lakehouse/staging/day02_d1691df7a4e448c599de0d4d750fa002/stg_gps/part-00000-7ce431e3-ff43-423d-8b7e-d87db8f96c6d-c000.snappy.parquet",
+          "sha256": "1bf0d9fcc701fe65f93c2966a3831c43df66ab84bbc86871dbf84c07557c352e"
+        }
+      ]
+    },
+    "stg_trips": {
+      "commits": [
+        {
+          "path": "mini_lakehouse/staging/day02_d1691df7a4e448c599de0d4d750fa002/stg_trips/_delta_log/00000000000000000000.json",
+          "sha256": "5041cd3cbf7566914bc0fd7a7be058bb4233d30717882b64664b00ea47d0641c"
+        }
+      ],
+      "data_files": [
+        {
+          "path": "mini_lakehouse/staging/day02_d1691df7a4e448c599de0d4d750fa002/stg_trips/part-00000-69355695-876b-45a6-a310-7eb2ed67956e-c000.snappy.parquet",
+          "sha256": "9df65d335d485e6a5ab4d489da7cf1c8939ea23c466b21494d652621b2c85e12"
+        },
+        {
+          "path": "mini_lakehouse/staging/day02_d1691df7a4e448c599de0d4d750fa002/stg_trips/part-00001-ce09b70e-6cf5-4e3c-94d4-ac06fe9abef0-c000.snappy.parquet",
+          "sha256": "1624c38ed03f5e0083ae57150a493752b8daac2912f9a3f28295a833bcfc94ec"
+        }
+      ]
+    }
+  },
+  "checks": {
+    "counts_verified": true,
+    "delta_readback": true,
+    "drivers_unique_and_join_safe": true,
+    "gps_valid": true,
+    "typed_values_match_source_oracle": true
+  },
+  "counts": {
+    "stg_drivers": 6,
+    "stg_gps": 216,
+    "stg_trips": 144
+  },
+  "dataset_manifest_sha256": "20a7e45bed2980b9394c10e8532da3b9f40f614366bb2df26a88610253e768e3",
+  "engine_executed": true,
+  "run_id": "d1691df7a4e448c599de0d4d750fa002",
+  "scope": "DAY02_STAGING_ENGINE",
+  "spark_version": "3.5.8",
+  "unique_base_trips": 72
+}

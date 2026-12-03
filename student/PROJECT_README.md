@@ -69,7 +69,7 @@ Environment record: `results/day01/runtime_preflight.json` · Dataset `MASAR_SMA
 | **Silver and dbt** (Day 2) | 75 trips, SAR 1,875.60, 150 receipts; five scenarios 72/72/75/75/75; dbt `PASSED_DBT_NATIVE`, phases 72/72/75/75, 13/13 gate tests and 23 build tests pass; PySpark and dbt digests identical | [day02_silver.json](results/day02/day01_bronze_f0mj5baf/reports/day02_silver.json) · [dbt_attempt.json](results/day02/dbt_validation_jb9nn06y/reports/dbt_attempt.json) · [Lab 03](day02/LAB03_NOTES.md) |
 | **Delta correction** (Day 3) | SYN_T0001 SAR 18 → 23 once; 75 trips, SAR 1,880.60; identical and stale replays keep the same digest; same-revision conflict and negative fare rejected; 6/6 transaction and 7/7 maintenance checks | [day03_transactions.json](results/day03/day01_bronze_f0mj5baf/reports/day03_transactions.json) · [maintenance](results/day03/day01_bronze_f0mj5baf/reports/day03_maintenance_latest.json) · [Lab 04](day03/LAB04_NOTES.md) |
 | **Streaming and quality** (Day 4) | Receipts 216/216/218/219 → distinct events 216/216/216/217 (13/13 checks); 82-row candidate fails GX (12/25), 7 quarantined, new 75-row candidate passes 25/25, SAR 1,880.60 | [streaming](results/day04/day01_bronze_f0mj5baf/reports/day04_stream_latest.json) · [quality](results/day04/day01_bronze_f0mj5baf/reports/day04_quality_latest.json) · [Lab 05](day04/LAB05_NOTES.md) · [Lab 06](day04/LAB06_NOTES.md) |
-| **AI/BI and final release** (Day 5) | DAY5_RESULT | DAY5_EVIDENCE |
+| **AI/BI and final release** (Day 5) | 8/8 products and CSV exports; 75 trips, SAR 1,880.60 (Riyadh 585.00, Jeddah 625.20, Dammam 670.40), 217 GPS events counted per trip before the join; 3 feature rows (8 eligible trips per city, cutoff 06:05 Riyadh) and 3 labels NULL/UNOBSERVED; injected candidate failure kept release 1 selected, and the rebuild had a new ID with identical content; 16/16 serving checks | [serving](results/day05/day01_bronze_f0mj5baf/reports/day05_serving_latest.json) · [recovery](results/day05/day01_bronze_f0mj5baf/reports/day05_recovery.json) · [exports](results/day05/day01_bronze_f0mj5baf/reports/serving/a7b6819eaa8c4014a3c5995fa5e7a429/serving.json) · [Lab 07](day05/LAB07_NOTES.md) · [Lab 08](day05/LAB08_NOTES.md) |
 
 ## Five daily reflections
 
@@ -88,7 +88,7 @@ Environment record: `results/day01/runtime_preflight.json` · Dataset `MASAR_SMA
 - **Executed controls:** provenance columns, revision-aware MERGE, Delta constraints, dbt tests, GX quality gate with quarantine, loopback-only broker, validated release pointer.
 - **Design decisions only (not enforced here):** authentication/TLS, least-privilege roles, row-level access, legal retention periods.
 - **Limits:** a tiny single-machine fixture — no claims about production scale, cloud cost, concurrency, crash durability or query speed-ups. The AI labels for the target hour are **unobserved (NULL)**: no model was trained and no accuracy is claimed.
-- **Known gap:** the Day 3 notebook's setup cell output was cleared before saving; the stage outputs and reports below it are present.
+- **Known gaps:** the Day 3 notebook's setup cell output was cleared before saving; the stage outputs and reports below it are present. Days 3–4 were run by Mohammed Alateeq (evidence in `results/day03`, `results/day04`); because his Day 4 handoff was not available for Day 5, Ahmed re-ran Days 3–4 from the Day 2 handoff with identical business results (see [Lab 07 notes](day05/LAB07_NOTES.md)).
 
 ## Final version
 
