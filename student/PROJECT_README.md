@@ -66,6 +66,7 @@ Environment record: `results/day01/runtime_preflight.json` · Dataset `MASAR_SMA
 ```text
 masar-ai-data-engineering-ksu-Ahmed-Alqahtani-Mohammed-Alateeq/
 ├── README.md                    # course overview + link to this write-up
+├── MASAR_ALL_LABS.ipynb         # all five executed notebooks combined, with outputs
 ├── data/masar-small-v1/         # fixed synthetic dataset (unchanged)
 │   ├── trips.csv, drivers.csv, gps.ndjson          # base feeds
 │   ├── late_trips.csv, correction.csv              # late arrivals, approved fare revision

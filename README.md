@@ -3,13 +3,14 @@
 
 **SDA-DSC-214 · King Saud University students · Instructor: Meaad Al-Marri**
 
-> **📘 Our project write-up: [student/PROJECT_README.md](student/PROJECT_README.md)** — Masar Mini-Lakehouse by Ahmed Alqahtani and Mohammed Alateeq: architecture, how to run, observed results for all five days, reflections and limits. #SDAIAAcademy
+> **📘 Our project write-up: [student/PROJECT_README.md](student/PROJECT_README.md)** · **📓 All labs in one notebook: [MASAR_ALL_LABS.ipynb](MASAR_ALL_LABS.ipynb)** — Masar Mini-Lakehouse by Ahmed Alqahtani and Mohammed Alateeq: architecture, how to run, observed results for all five days, reflections and limits. #SDAIAAcademy
 
 ## Repository structure
 
 ```text
 masar-ai-data-engineering-ksu-Ahmed-Alqahtani-Mohammed-Alateeq/
 ├── README.md                    # this page: course overview + link to our write-up
+├── MASAR_ALL_LABS.ipynb         # all five executed notebooks combined, with outputs
 ├── data/masar-small-v1/         # fixed synthetic dataset (unchanged)
 │   ├── trips.csv, drivers.csv, gps.ndjson          # base feeds
 │   ├── late_trips.csv, correction.csv              # late arrivals, approved fare revision
