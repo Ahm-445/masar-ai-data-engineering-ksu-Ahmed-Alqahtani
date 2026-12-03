@@ -61,6 +61,52 @@ Decisions and trade-offs: [DECISIONS.md](DECISIONS.md) · measurements: [BENCHMA
 
 Environment record: `results/day01/runtime_preflight.json` · Dataset `MASAR_SMALL_V1`, manifest SHA-256 `20a7e45bed2980b9394c10e8532da3b9f40f614366bb2df26a88610253e768e3`.
 
+## Repository structure
+
+```text
+masar-ai-data-engineering-ksu-Ahmed-Alqahtani-Mohammed-Alateeq/
+├── README.md                    # course overview + link to this write-up
+├── data/masar-small-v1/         # fixed synthetic dataset (unchanged)
+│   ├── trips.csv, drivers.csv, gps.ndjson          # base feeds
+│   ├── late_trips.csv, correction.csv              # late arrivals, approved fare revision
+│   ├── gps_replay.ndjson, gps_late.ndjson          # stream replay and late event
+│   ├── quality_cases.csv, schema_change.csv        # defect and schema-change cases
+│   └── manifest.json                               # file hashes = dataset identity
+├── day01/ … day05/              # one folder per day
+│   ├── STUDENT.ipynb            # our executed notebook (run in Colab)
+│   ├── README.md, CONCEPTS.md, COMPLETION.md       # day guide and checks
+│   └── labs/labNN/              # lab brief + walkthrough
+│       (day02/dbt/ = dbt models, tests and profiles · day05/sql/ = BI query)
+├── src/masar/                   # course pipeline code called by the notebooks
+│   ├── sources.py, bronze.py                       # Day 1: inspect + Bronze ingest
+│   ├── silver.py, dbt_lab.py                       # Day 2: staging, MERGE, dbt
+│   ├── delta_lab.py                                # Day 3: corrections + maintenance
+│   ├── streaming.py, kafka_local.py, quality_gate.py   # Day 4: Kafka + GX gate
+│   └── serving.py                                  # Day 5: Gold/BI/AI release
+├── student/                     # ★ our work
+│   ├── PROJECT_README.md        # this file
+│   ├── DECISIONS.md             # architecture and design decisions (Days 1–4)
+│   ├── BENCHMARKS.md            # cost model, scan timings, compaction
+│   ├── GOVERNANCE.md            # ownership, lineage, access, retention
+│   ├── day01/ LAB01_NOTES.md, LAB02_NOTES.md, REFLECTION.md
+│   ├── day02/ LAB03_NOTES.md, REFLECTION.md
+│   ├── day03/ LAB04_NOTES.md, REFLECTION.md
+│   ├── day04/ LAB05_NOTES.md, LAB06_NOTES.md, REFLECTION.md
+│   ├── day05/ LAB07_NOTES.md, LAB08_NOTES.md, REFLECTION.md
+│   └── results/dayNN/           # small evidence exported from each Colab run
+│       ├── dayNN_metrics.json   # headline numbers per day
+│       ├── day01_bronze_*/reports/          # stage reports (Bronze → Silver → Delta → stream/quality → serving)
+│       │   └── serving/*/*.csv              # Day 5: the 8 product exports + serving.json
+│       ├── day01_bronze_*/mini_lakehouse/serving_releases/*/release.json   # release manifests
+│       └── dbt_validation_*/    # dbt run results, tests, freshness, docs
+├── docs/, project/, assessment/ # course guides, submission rules, rubric
+├── templates/                   # original note templates
+├── expected/, evidence/         # instructor reference outputs (not our runs)
+└── scripts/, tests/, infrastructure/, site/   # course tooling
+```
+
+Full Delta tables, checkpoints and logs are not in Git. They are in each day's `dayNN_handoff.zip` in Google Drive.
+
 ## Our observed results
 
 | Stage | Our observed result | Evidence |
