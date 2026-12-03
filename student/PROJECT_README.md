@@ -1,9 +1,7 @@
-# My Masar Mini-Lakehouse project
+# Masar Mini-Lakehouse — our project
 
-**Status: PENDING.** Complete the prompts with your own observations and evidence paths. This file is not a completed learner answer.
-
-
-Complete this file as `student/PROJECT_README.md`. Add a link from your repository's root `README.md` to this completed project write-up. Replace every prompt with your own work and observations.
+**Team:** Ahmed Alqahtani · Mohammed Alateeq
+**Course:** Modern Data Engineering for AI Systems (SDA-DSC-214) · King Saud University · December 2026
 
 ## Course credit
 
@@ -11,40 +9,91 @@ Developed as part of **Modern Data Engineering for AI Systems (SDA-DSC-214)**, u
 
 Based on [the course repository](https://github.com/almiyead-rgb/masar-ai-data-engineering-ksu) and [the original Masar materials](https://github.com/almiyead-rgb/masar-modern-data-engineering).
 
+**What we implemented:** we ran the five daily stages end to end in Google Colab on the fixed synthetic dataset, made our own business-key, architecture, cost, governance and release decisions, and recorded every observed result with its report in this repository.
+
 ## Business problem
 
-Describe why repeated deliveries, late trips and fare corrections can make transport reports disagree. Explain which outputs your project supplies.
+Masar is a fictional transport company. Its trip reports disagree because the same data does not arrive cleanly:
+
+- **Repeated deliveries:** the same 72-trip file arrived twice (144 receipts). Counting rows would report twice as many trips.
+- **Late trips:** three trips from 1 June arrived days later. A report filtered by arrival day would miss them.
+- **Corrections:** an approved fare correction (SYN_T0001: SAR 18 → 23) must be applied once, never added again on replay.
+- **Messy and invalid values:** non-standard city labels, plus deliberately defective rows (missing ID, negative fare, unknown driver…).
+- **Event streams:** GPS messages can be replayed or arrive late; a message is not the same as a business event.
+
+Our pipeline turns these deliveries into trusted, traceable products: **one row per trip (75 trips, SAR 1,880.60)**, **217 distinct GPS events**, eight Gold/BI/AI products, CSV exports with contracts, and evidence that every number can be traced to a file, a batch and a rule.
 
 ## Architecture
 
-Describe your source-to-Bronze-to-Silver-to-Gold path and the roles of Spark, Delta, dbt, Kafka and Great Expectations. State where computation runs and where you keep the recovery copy.
+```
+Raw files (CSV / NDJSON, unchanged)
+   │  Spark ingest + provenance columns (_source_file, _source_sha256, _batch_id, _ingested_at)
+   ▼
+Bronze  (Delta, append-only receipts: 144 → 150 trip receipts)
+   │  staging: types, UTC timestamps, city labels · dedup by trip_id · revision-aware MERGE
+   ▼
+Silver  (Delta, one row per trip: 72 → 75; correction v2 → SAR 1,880.60)
+   │  Kafka → Spark Structured Streaming → Delta (219 receipts → 217 events)
+   │  Great Expectations + policy gate: 82-row candidate rejected, 7 quarantined, 75 approved
+   ▼
+Gold / BI / AI  (8 Delta products, release manifest, CSV exports with contracts)
+```
+
+| Tool | Role in our project |
+|---|---|
+| **Spark (PySpark 3.5.8)** | All computation: ingestion, staging, merges, streaming, Gold builds |
+| **Delta Lake 3.3.3** | Table storage with ACID commits, versions, time travel, MERGE, constraints, OPTIMIZE/RESTORE/VACUUM |
+| **dbt (core 1.9.8, spark 1.9.1)** | Same Silver rules as SQL models (`source()`/`ref()`), 23 tests + source freshness |
+| **Kafka 4.0.2** | Local GPS event transport (topic/partition/offset = transport identity) |
+| **Great Expectations 1.7.0** | 25 expectations on Silver candidates; failing candidates are never promoted |
+
+**Where it runs:** Google Colab CPU (Python 3.12, Java 17), `local[2]`, Kafka on loopback only. **Recovery copy:** each day's full `dayNN_handoff.zip` (Delta files and logs, checkpoints, reports) in Google Drive `MyDrive/Masar_Project`; GitHub holds only the small evidence bundle.
+
+Decisions and trade-offs: [DECISIONS.md](DECISIONS.md) · measurements: [BENCHMARKS.md](BENCHMARKS.md) · governance: [GOVERNANCE.md](GOVERNANCE.md).
 
 ## How to run
 
-Link your five notebooks. State the course code version and environment record. Explain how to restore the previous day's handoff before continuing in Colab.
+1. Open each notebook in Colab with a **Python 3.12 CPU** runtime and run its cells in order:
+   [Day 1](../day01/STUDENT.ipynb) · [Day 2](../day02/STUDENT.ipynb) · [Day 3](../day03/STUDENT.ipynb) · [Day 4](../day04/STUDENT.ipynb) · [Day 5](../day05/STUDENT.ipynb)
+2. Each notebook loads this repository (`PROJECT_REPOSITORY = "Ahm-445/masar-ai-data-engineering-ksu-Ahmed-Alqahtani-Mohammed-Alateeq"`).
+3. **Before Day N (N > 1):** put `day(N-1)_handoff.zip` in `MyDrive/Masar_Project` (or upload it to `/content` with its original name). The notebook restores it into a separate workspace; do not rerun an earlier day over a later state.
+4. Run the reflection cell, then the save cell: it writes `dayNN_github.zip` (small evidence for GitHub) and `dayNN_handoff.zip` (full state for Drive).
 
-## My observed results
+Environment record: `results/day01/runtime_preflight.json` · Dataset `MASAR_SMALL_V1`, manifest SHA-256 `20a7e45bed2980b9394c10e8532da3b9f40f614366bb2df26a88610253e768e3`.
 
-| Stage | My observed result | Evidence path |
+## Our observed results
+
+| Stage | Our observed result | Evidence |
 |---|---|---|
-| Bronze | Fill from your run | Link your report |
-| Silver and dbt | Fill from your run | Link your report |
-| Delta correction | Fill from your run | Link your report |
-| Streaming and quality | Fill from your run | Link your report |
-| AI/BI and final release | Fill from your run | Link your report |
+| **Bronze** (Day 1) | 144 trip receipts, 72 unique trips, 6 drivers, 216 GPS events; 7/7 Bronze checks true. CSV vs Delta v0 scan on equal 72 rows: medians 0.231 s vs 2.272 s (tiny fixture, no speed claim). Cost model: 1,460 vs 185 TU, break-even 23.25 h/day | [bronze.json](results/day01/day01_bronze_f0mj5baf/reports/bronze.json) · [benchmark.json](results/day01/day01_bronze_f0mj5baf/reports/benchmark.json) · [Lab 01](day01/LAB01_NOTES.md) · [Lab 02](day01/LAB02_NOTES.md) |
+| **Silver and dbt** (Day 2) | 75 trips, SAR 1,875.60, 150 receipts; five scenarios 72/72/75/75/75; dbt `PASSED_DBT_NATIVE`, phases 72/72/75/75, 13/13 gate tests and 23 build tests pass; PySpark and dbt digests identical | [day02_silver.json](results/day02/day01_bronze_f0mj5baf/reports/day02_silver.json) · [dbt_attempt.json](results/day02/dbt_validation_jb9nn06y/reports/dbt_attempt.json) · [Lab 03](day02/LAB03_NOTES.md) |
+| **Delta correction** (Day 3) | SYN_T0001 SAR 18 → 23 once; 75 trips, SAR 1,880.60; identical and stale replays keep the same digest; same-revision conflict and negative fare rejected; 6/6 transaction and 7/7 maintenance checks | [day03_transactions.json](results/day03/day01_bronze_f0mj5baf/reports/day03_transactions.json) · [maintenance](results/day03/day01_bronze_f0mj5baf/reports/day03_maintenance_latest.json) · [Lab 04](day03/LAB04_NOTES.md) |
+| **Streaming and quality** (Day 4) | Receipts 216/216/218/219 → distinct events 216/216/216/217 (13/13 checks); 82-row candidate fails GX (12/25), 7 quarantined, new 75-row candidate passes 25/25, SAR 1,880.60 | [streaming](results/day04/day01_bronze_f0mj5baf/reports/day04_stream_latest.json) · [quality](results/day04/day01_bronze_f0mj5baf/reports/day04_quality_latest.json) · [Lab 05](day04/LAB05_NOTES.md) · [Lab 06](day04/LAB06_NOTES.md) |
+| **AI/BI and final release** (Day 5) | DAY5_RESULT | DAY5_EVIDENCE |
 
 ## Five daily reflections
 
-Link the five files `student/day01/REFLECTION.md` through `student/day05/REFLECTION.md`. From this file inside `student/`, the relative paths are `day01/REFLECTION.md` through `day05/REFLECTION.md`. Keep your first answer, your own observed evidence and any later correction.
+| Day | Question (short) | Our answer |
+|---|---|---|
+| 1 | 144 receipts but 72 trip IDs — how many trips? | [day01/REFLECTION.md](day01/REFLECTION.md) |
+| 2 | Same late file again — 78 trips? | [day02/REFLECTION.md](day02/REFLECTION.md) |
+| 3 | Same approved correction again — SAR 28? | [day03/REFLECTION.md](day03/REFLECTION.md) |
+| 4 | 82-row candidate fails — how to approve 75? | [day04/REFLECTION.md](day04/REFLECTION.md) |
+| 5 | 75 fact rows vs 3 feature rows — 72 trips lost? | [day05/REFLECTION.md](day05/REFLECTION.md) |
 
 ## Governance and limitations
 
-Explain synthetic-data use, purpose, ownership, lineage, permitted access and retention decisions. Identify which controls were executed and which are design decisions. State any unfinished step accurately. The project does not claim production scale, an observed future target or a trained-model accuracy result.
+- **Synthetic data only:** the fixed `masar-small-v1` fixture (`synthetic: true`). No real customer records, personal GPS traces or credentials are in this repository.
+- **Purpose and ownership:** training use within SDA-DSC-214; owner/operator/steward/consumer roles and lineage are documented in [GOVERNANCE.md](GOVERNANCE.md).
+- **Executed controls:** provenance columns, revision-aware MERGE, Delta constraints, dbt tests, GX quality gate with quarantine, loopback-only broker, validated release pointer.
+- **Design decisions only (not enforced here):** authentication/TLS, least-privilege roles, row-level access, legal retention periods.
+- **Limits:** a tiny single-machine fixture — no claims about production scale, cloud cost, concurrency, crash durability or query speed-ups. The AI labels for the target hour are **unobserved (NULL)**: no model was trained and no accuracy is claimed.
+- **Known gap:** the Day 3 notebook's setup cell output was cleared before saving; the stage outputs and reports below it are present.
 
 ## Final version
 
-Repository URL: complete before submission.
+Repository URL: https://github.com/Ahm-445/masar-ai-data-engineering-ksu-Ahmed-Alqahtani-Mohammed-Alateeq
 
-Branch: main, unless you used another agreed branch.
+Branch: `main`
 
-Commit SHA: copy the final commit ID.
+Commit SHA: the final commit ID is sent with the private submission (a commit cannot contain its own SHA).
