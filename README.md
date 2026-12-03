@@ -5,6 +5,52 @@
 
 > **📘 Our project write-up: [student/PROJECT_README.md](student/PROJECT_README.md)** — Masar Mini-Lakehouse by Ahmed Alqahtani and Mohammed Alateeq: architecture, how to run, observed results for all five days, reflections and limits. #SDAIAAcademy
 
+## Repository structure
+
+```text
+masar-ai-data-engineering-ksu-Ahmed-Alqahtani-Mohammed-Alateeq/
+├── README.md                    # this page: course overview + link to our write-up
+├── data/masar-small-v1/         # fixed synthetic dataset (unchanged)
+│   ├── trips.csv, drivers.csv, gps.ndjson          # base feeds
+│   ├── late_trips.csv, correction.csv              # late arrivals, approved fare revision
+│   ├── gps_replay.ndjson, gps_late.ndjson          # stream replay and late event
+│   ├── quality_cases.csv, schema_change.csv        # defect and schema-change cases
+│   └── manifest.json                               # file hashes = dataset identity
+├── day01/ … day05/              # one folder per day
+│   ├── STUDENT.ipynb            # our executed notebook (run in Colab)
+│   ├── README.md, CONCEPTS.md, COMPLETION.md       # day guide and checks
+│   └── labs/labNN/              # lab brief + walkthrough
+│       (day02/dbt/ = dbt models, tests and profiles · day05/sql/ = BI query)
+├── src/masar/                   # course pipeline code called by the notebooks
+│   ├── sources.py, bronze.py                       # Day 1: inspect + Bronze ingest
+│   ├── silver.py, dbt_lab.py                       # Day 2: staging, MERGE, dbt
+│   ├── delta_lab.py                                # Day 3: corrections + maintenance
+│   ├── streaming.py, kafka_local.py, quality_gate.py   # Day 4: Kafka + GX gate
+│   └── serving.py                                  # Day 5: Gold/BI/AI release
+├── student/                     # ★ our work
+│   ├── PROJECT_README.md        # our project write-up
+│   ├── DECISIONS.md             # architecture and design decisions (Days 1–4)
+│   ├── BENCHMARKS.md            # cost model, scan timings, compaction
+│   ├── GOVERNANCE.md            # ownership, lineage, access, retention
+│   ├── day01/ LAB01_NOTES.md, LAB02_NOTES.md, REFLECTION.md
+│   ├── day02/ LAB03_NOTES.md, REFLECTION.md
+│   ├── day03/ LAB04_NOTES.md, REFLECTION.md
+│   ├── day04/ LAB05_NOTES.md, LAB06_NOTES.md, REFLECTION.md
+│   ├── day05/ LAB07_NOTES.md, LAB08_NOTES.md, REFLECTION.md
+│   └── results/dayNN/           # small evidence exported from each Colab run
+│       ├── dayNN_metrics.json   # headline numbers per day
+│       ├── day01_bronze_*/reports/          # stage reports (Bronze → Silver → Delta → stream/quality → serving)
+│       │   └── serving/*/*.csv              # Day 5: the 8 product exports + serving.json
+│       ├── day01_bronze_*/mini_lakehouse/serving_releases/*/release.json   # release manifests
+│       └── dbt_validation_*/    # dbt run results, tests, freshness, docs
+├── docs/, project/, assessment/ # course guides, submission rules, rubric
+├── templates/                   # original note templates
+├── expected/, evidence/         # instructor reference outputs (not our runs)
+└── scripts/, tests/, infrastructure/, site/   # course tooling
+```
+
+Full Delta tables, checkpoints and logs are not in Git. They are in each day's `dayNN_handoff.zip` in Google Drive.
+
 Build one Mini-Lakehouse across five evenings. You will keep raw data, produce trusted trip records, apply corrections, ingest events, reject defective data and serve AI/BI consumers. Run every lab in **Google Colab** and save your work to **your own GitHub repository each day**.
 
 [Open the learning portal](https://almiyead-rgb.github.io/masar-ai-data-engineering-ksu/) · [Start here](docs/START_HERE.md) · [Project brief](project/README.md) · [Compare results](docs/EXPECTED_OUTPUTS.md) · [Submit your project](project/SUBMISSION.md)
